@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+  <meta charset='UTF-8'>
+  <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+  <title>Admin Dashboard</title>
+  <link rel='stylesheet' href='/style.css'>
+</head>
+<body>
+  <nav class='navbar admin-nav'>
+    <div class='nav-brand'>BlogApp <span class='admin-badge'>ADMIN</span></div>
+    <div class='nav-links'>
+      <a href='/posts'>View Blog</a>
+      <a href='/admin'>Admin Panel</a>
+      <a href='/auth/logout'>Logout</a>
+    </div>
+  </nav>
+ 
+  <main class='container'>
+    <div class='dashboard-header'>
+      <h1>Admin Dashboard</h1>
+      <p>Manage all users and posts</p>
+    </div>
+ 
+    <!-- Users Section -->
+    <section class='dashboard-section'>
+      <h2>All Users (<%= users.length %>)</h2>
+      <div class='admin-table-wrapper'>
+        <table class='admin-table'>
+          <thead>
+            <tr>
+              <th>ID</th><th>Username</th><th>Email</th><th>Role</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% users.forEach(function(u) { %>
+              <tr>
+                <td><%= u.id %></td>
+                <td><%= u.username %></td>
+                <td><%= u.email %></td>
+                <td>
+                  <span class='role-badge role-<%= u.role %>'><%= u.role %></span>
+                </td>
+                <td>
+                  <% if (u.role !== 'admin') { %>
+                    <form action='/admin/promote/<%= u.id %>' method='POST' style='display:inline'>
+                      <button type='submit' class='btn-promote'>Promote</button>
+                    </form>
+                  <% } else if (u.id !== user.id) { %>
+                    <form action='/admin/demote/<%= u.id %>' method='POST' style='display:inline'
+                      onsubmit='return confirm("Demote this admin?");'>
+                      <button type='submit' class='btn-demote'>Demote</button>
+                    </form>
+                  <% } else { %>
+                    <span style='color:#999;font-size:12px;'>You</span>
+                  <% } %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+ 
+    <!-- Posts Section -->
+    <section class='dashboard-section'>
+      <h2>All Posts (<%= posts.length %>)</h2>
+      <% posts.forEach(function(post) { %>
+        <div class='post-item'>
+          <div class='post-item-info'>
+            <h3><a href='/posts/<%= post.id %>'><%= post.title %></a></h3>
+            <small>By <%= post.author %> &bull; <%= new Date(post.created_at).toLocaleDateString() %></small>
+          </div>
+          <div class='post-item-actions'>
+            <form action='/admin/delete-post/<%= post.id %>' method='POST' style='display:inline'
+              onsubmit='return confirm("Delete this post?");'>
+              <button type='submit' class='btn-delete'>Delete</button>
+            </form>
+          </div>
+        </div>
+      <% }) %>
+    </section>
+  </main>
+ 
+  <footer class='footer'>
+    <p>&copy; 2025 BlogApp — Admin Panel.</p>
+  </footer>
+</body>
+</html>

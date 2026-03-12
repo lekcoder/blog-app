@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+  <meta charset='UTF-8'>
+  <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+  <title>My Dashboard</title>
+  <link rel='stylesheet' href='/style.css'>
+</head>
+<body>
+  <nav class='navbar'>
+    <div class='nav-brand'>BlogApp</div>
+    <div class='nav-links'>
+      <a href='/posts'>Posts</a>
+      <a href='/dashboard'>Dashboard</a>
+      <span class='nav-user'>Hello, <%= user.username %></span>
+      <a href='/auth/logout'>Logout</a>
+    </div>
+  </nav>
+ 
+  <main class='container'>
+    <div class='dashboard-header'>
+      <h1>My Dashboard</h1>
+      <p>Manage your blog posts</p>
+    </div>
+ 
+    <!-- Create Post Form -->
+    <section class='dashboard-section'>
+      <h2>Create New Post</h2>
+      <% if (error) { %>
+        <div class='alert alert-error'><%= error %></div>
+      <% } %>
+      <form action='/dashboard/create' method='POST' class='create-form'>
+        <div class='form-group'>
+          <label for='title'>Post Title</label>
+          <input type='text' id='title' name='title' placeholder='Enter post title' required>
+        </div>
+        <div class='form-group'>
+          <label for='content'>Post Content</label>
+          <textarea id='content' name='content' rows='8' placeholder='Write your post here...' required></textarea>
+        </div>
+        <button type='submit' class='btn-submit'>Publish Post</button>
+      </form>
+    </section>
+ 
+    <!-- My Posts List -->
+    <section class='dashboard-section'>
+      <h2>My Posts (<%= posts.length %>)</h2>
+      <% if (posts.length === 0) { %>
+        <p class='no-posts'>You haven't written any posts yet.</p>
+      <% } %>
+      <% posts.forEach(function(post) { %>
+        <div class='post-item'>
+          <div class='post-item-info'>
+            <h3><a href='/posts/<%= post.id %>'><%= post.title %></a></h3>
+            <small><%= new Date(post.created_at).toLocaleDateString() %></small>
+          </div>
+          <div class='post-item-actions'>
+            <a href='/dashboard/edit/<%= post.id %>' class='btn-edit'>Edit</a>
+            <form action='/dashboard/delete/<%= post.id %>' method='POST' style='display:inline;'
+              onsubmit='return confirm("Delete this post?");'>
+              <button type='submit' class='btn-delete'>Delete</button>
+            </form>
+          </div>
+        </div>
+      <% }) %>
+    </section>
+  </main>
+ 
+  <footer class='footer'>
+    <p>&copy; 2025 BlogApp.</p>
+  </footer>
+</body>
+</html>
